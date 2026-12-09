@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+ USER
+ ADMIN
+}
+
+model User {
+ id Int @id @default(autoincrement())
+ email String @unique
+ name String?
+ password String?
+ role Role @default(USER)
+ deletedAt DateTime? // null = ativo | com data = excluído logicamente
+ recipes Recipe[] // receitas criadas por este usuário
+}
+
+model Recipe {
+  id                 Int       @id @default(autoincrement())
+  name               String
+  ingredients        Json      // lista de textos: ["2 ovos", "Sal"]
+  instructions       Json      // lista de textos: 1 passo por item
+  prepTimeMinutes    Int       @default(0)
+  cookTimeMinutes    Int       @default(0)
+  servings           Int       @default(1)
+  difficulty         String    @default("Easy")
+  cuisine            String?
+  caloriesPerServing Int?
+  tags               Json      // lista de textos: ["Pizza", "Italian"]
+  userId             Int       // autor da receita
+  user               User      @relation(fields: [userId], references: [id])
+  image              String?   // URL da imagem (preenchida pelo upload)
+  rating             Float     @default(0)
+  reviewCount        Int       @default(0)
+  mealType           Json      // lista de textos: ["Dinner", "Lunch"]
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime? // null = ativa | com data = excluída
+}
